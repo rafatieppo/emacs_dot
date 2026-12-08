@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; -*-
+
 ;; init.el --- init file for config emacs
 
 ;; Copyright (C) 2025 Rafael Tieppo
@@ -202,7 +204,8 @@
 
 ;; files for org agendasorg-agenda
 (setq org-agenda-files (list "/home/rafatieppo/Gdrive/emacs_org_mode/rafa_tieppo.org"
-                 "/home/rafatieppo/Gdrive/emacs_org_mode/proj_advisi.org"
+                 "/home/rafatieppo/Gdrive/emacs_org_mode/proj_advisi_grad.org"
+                 "/home/rafatieppo/Gdrive/emacs_org_mode/proj_advisi_pg.org"                 
 			     "/home/rafatieppo/Gdrive/emacs_org_mode/proj_extens.org"
 			     "/home/rafatieppo/Gdrive/emacs_org_mode/proj_manage.org"			     
 			     "/home/rafatieppo/Gdrive/emacs_org_mode/proj_person.org"
@@ -214,7 +217,8 @@
       '(("Z" "tags-todo -DONE"
          (
           (tags-todo "personal/-DONE")
-          (tags-todo "u_advising/-DONE")
+          (tags-todo "u_advising_grad/-DONE")
+          (tags-todo "u_advising_pg/-DONE")          
           (tags-todo "u_cetegeo/-DONE")                    
           (tags-todo "u_extension/-DONE")
           (tags-todo "u_overall/-DONE")          
@@ -310,6 +314,7 @@
          Added: %U")
         ;; ... other templates
     ))
+
 
 ;;----------------------------------------------------------------------
 ;; MARKDOWN MODE 
@@ -427,30 +432,28 @@
 
 ;;----------------------------------------------------------------------
 ;; company-mode
-;; Assegure que o use-package está instalado e inicializado primeiro (ver seção 1)
-(use-package company
-  :ensure t ; Garante que o company-mode seja instalado se não estiver
-  :defer t  ; Otimização: carrega o company-mode quando for realmente necessário
-  ;; Configurações que podem ser aplicadas antes ou durante o carregamento
-  :init
-  (setq company-idle-delay 0.1
-        company-minimum-prefix-length 2
-        company-selection-wrap-around t
-        company-tooltip-limit 10)
-  ;; Backends padrão. Ajuste conforme suas necessidades!
-  ;; Se você usa LSP-mode/Eglot, eles geralmente se integram automaticamente.
-  :custom
-  (company-backends '(company-dabbrev-code company-files company-keywords))
-  ;; Hooks para ativar globalmente ou em modos específicos
-  :hook
-  ;; (after-init . global-company-mode) ; Ativar globalmente após a inicialização
-  ;; OU
-  (prog-mode . company-mode) ; Ativar em todos os modos de programação
-  ;; Bindings de teclado (opcional, company já tem defaults úteis)
-  :bind
-  ;;("C-<tab>" . company-complete) ; Dispara a completude manualmente
-  ;; Adicione outros bindings se quiser
-  )
+;(use-package company
+;  :ensure t
+;  :defer t
+;  :init
+;  (setq company-idle-delay 0.1
+;        company-minimum-prefix-length 2
+;        company-selection-wrap-around t
+;        company-tooltip-limit 10)
+  
+;  :config
+  ;; Enable documentation popups (similar to VS Code)
+;  (use-package company-box
+;    :ensure t
+;    :hook (company-mode . company-box-mode))
+    
+;  :custom
+  ;; CRITICAL FIX: company-capf must be first so Eglot/Pyright can provide completions.
+  ;; company-yasnippet ensures your function parameter brackets still expand.
+;  (company-backends '(company-capf company-yasnippet company-files company-keywords))
+  
+;  :hook
+;  (prog-mode . company-mode))
 
 ;;----------------------------------------------------------------------
 ;; yasnippet
@@ -459,14 +462,6 @@
   :config
   (yas-global-mode 1)
   )
-
-(defun yasnippet-snippets--fixed-indent ()
-  "Set `yas-indent-line' to `fixed'."
-  (set (make-local-variable 'yas-indent-line) 'fixed))
-
-(defun yasnippet-snippets--no-indent ()
-  "Set `yas-indent-line' to nil."
-  (set (make-local-variable 'yas-indent-line) nil))
 
 ;;----------------------------------------------------------------------
 ;; R ESS
@@ -477,7 +472,7 @@
   :ensure t
   )
 (require 'ess-site)
-(require 'ess-eldoc)
+;(require 'ess-eldoc)
 (setq-default ess-dialect "R")
 (setq-default inferior-R-args "--no-restore-history --no-save ")
 
@@ -681,18 +676,7 @@
                 (if (eglot-current-server)
                     (eglot-reconnect (eglot-current-server))
                   (eglot-ensure))))))
-
-
-
-
-
-
-
-
-
-
-
-                
+              
 ;; YAML
 ;;----------------------------------------------------------------------
 (use-package yaml-mode
@@ -882,8 +866,8 @@
      default))
  '(helm-minibuffer-history-key "M-p")
  '(package-selected-packages
-   '(all-the-icons auctex avy citeproc company-anaconda conda ess
-                   evil-collection flycheck ivy lsp-mode magit
+   '(all-the-icons auctex avy citeproc company-anaconda company-box conda
+                   ess evil-collection flycheck ivy lsp-mode magit
                    multiple-cursors neotree org-bullets org-tree-slide
                    smartparens web-mode yafolding yaml-mode yasnippet)))
 (custom-set-faces
@@ -892,4 +876,3 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  )
-

@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; -*-
+
 ;;------------------------------------------------------------
 ;; Insert date Funções inserir o dia e a hora no buffer.
 (defun today ()
@@ -171,10 +173,10 @@
 (defun move-line (n)
   "Move the current line up or down by N lines."
   (interactive "p")
-  (setq col (current-column))
-  (beginning-of-line) (setq start (point))
-  (end-of-line) (forward-char) (setq end (point))
-  (let ((line-text (delete-and-extract-region start end)))
+  (let* ((col (current-column))
+         (start (progn (beginning-of-line) (point)))
+         (end (progn (end-of-line) (forward-char) (point)))
+         (line-text (delete-and-extract-region start end)))
     (forward-line n)
     (insert line-text)
     ;; restore point to original column in moved line
@@ -205,8 +207,7 @@
 ;; add a string at enf of line several times - from myself
 (defun add-str-end (tex_end n)
   "prompt for string, add it to end of lines in the region"
-  (interactive "sEnter the string to add at end of line:
-nEnter how many times: ")
+  (interactive "sEnter the string to add at end of line:\nnEnter how many times: ")
   (let ((x 0))
     (while (< x n)
       (end-of-line)
@@ -223,12 +224,12 @@ nEnter how many times: ")
 (defun schedule-duration-minutes (schedule-stamp)
   "Return schedule duration in hours from a schedule stamp"
   (interactive)
-  (setq sa (replace-regexp-in-string "\\`<+\\|>" "" schedule-stamp))
-  (setq sb (split-string sa " " ))
-  (/
-   (- (org-duration-to-minutes (nth 1 (split-string (nth 2 sb) "-" )))
-      (org-duration-to-minutes (nth 0 (split-string (nth 2 sb)  "-" ))))
-   60))
+  (let* ((sa (replace-regexp-in-string "\\`<+\\|>" "" schedule-stamp))
+         (sb (split-string sa " " )))
+    (/
+     (- (org-duration-to-minutes (nth 1 (split-string (nth 2 sb) "-" )))
+        (org-duration-to-minutes (nth 0 (split-string (nth 2 sb)  "-" ))))
+     60)))
 
 ;; ORG MONTH REPORT
 (defun my/org-review-month (start-date)
@@ -283,18 +284,16 @@ nEnter how many times: ")
   "Sends only one line from python mode buffer to a python shell ..."
   (interactive)
   (save-excursion
-    (setq the_script_buffer (format (buffer-name)))
-    (end-of-line)
-    (kill-region (point) (progn (back-to-indentation) (point)))
-    ;(setq the_py_buffer (format "*Python[%s]*" (buffer-file-name)))
-    (setq the_py_buffer "*Python*")
-    (switch-to-buffer-other-window  the_py_buffer)
-    (goto-char (buffer-end 1))
-    (yank)
-    (comint-send-input)
-    (switch-to-buffer-other-window the_script_buffer)
-    (yank)
-    )
+    (let ((the_script_buffer (buffer-name))
+          (the_py_buffer "*Python*"))
+      (end-of-line)
+      (kill-region (point) (progn (back-to-indentation) (point)))
+      (switch-to-buffer-other-window  the_py_buffer)
+      (goto-char (buffer-end 1))
+      (yank)
+      (comint-send-input)
+      (switch-to-buffer-other-window the_script_buffer)
+      (yank)))
   (beginning-of-line) ;; or (end-of-line)
   (next-line)
   )
@@ -306,18 +305,16 @@ nEnter how many times: ")
   "Sends a paragraph from python mode buffer to a python shell ..."
   (interactive)
   (save-excursion
-    (setq the_script_buffer (format (buffer-name)))
-    (backward-paragraph) ;    (end-of-line)
-    (kill-region (point) (progn (forward-paragraph) (point)))
-    (setq the_py_buffer (format "*Python[%s]*" (buffer-file-name)))
-    (setq the_py_buffer "*Python*")
-    (switch-to-buffer-other-window  the_py_buffer)
-    (goto-char (buffer-end 1))
-    (yank)
-    (comint-send-input)
-    (switch-to-buffer-other-window the_script_buffer)
-    (yank)
-    )
+    (let ((the_script_buffer (buffer-name))
+          (the_py_buffer "*Python*"))
+      (backward-paragraph)
+      (kill-region (point) (progn (forward-paragraph) (point)))
+      (switch-to-buffer-other-window  the_py_buffer)
+      (goto-char (buffer-end 1))
+      (yank)
+      (comint-send-input)
+      (switch-to-buffer-other-window the_script_buffer)
+      (yank)))
   (beginning-of-line) ;; or (end-of-line)
   (next-line)
   (forward-paragraph)
@@ -326,7 +323,7 @@ nEnter how many times: ")
 (global-set-key (kbd "M-\\") 'python-my-python-parag)
 
 ;; ALT / to send region https://emacs.stackexchange.com/questions/27674/make-elpy-shell-send-more-intelligent
-(defun python-shell-send-region-or-line nil ()
+(defun python-shell-send-region-or-line ()
   "Sends a region from python mode buffer to a python shell, intelligently ..."
   (interactive)
   (cond ((region-active-p)
